@@ -18,17 +18,25 @@ import 'demo_catalog.dart';
 import 'demo_brand_logo_assets.dart';
 import 'style.dart';
 
+/// The phone's status and navigation bars. Android 15 and later draw the app behind both bars and ignore a
+/// bar colour, and on phones with three buttons they add a pale backing behind the buttons unless it is turned
+/// off. So both bars are transparent: the app's own dark screen shows through with light icons on top.
+const systemBars = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.light,
+  statusBarBrightness: Brightness.dark,
+  systemStatusBarContrastEnforced: false,
+  systemNavigationBarColor: Colors.transparent,
+  systemNavigationBarDividerColor: Colors.transparent,
+  systemNavigationBarIconBrightness: Brightness.light,
+  systemNavigationBarContrastEnforced: false,
+);
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      statusBarBrightness: Brightness.dark,
-      systemNavigationBarColor: surface,
-      systemNavigationBarIconBrightness: Brightness.light,
-    ),
-  );
+  // The same on older Android versions. Every screen keeps its content clear of the bars (SafeArea).
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(systemBars);
   runApp(const AvmBazaar());
 }
 
@@ -74,6 +82,8 @@ class AvmBazaar extends StatelessWidget {
       ),
       scaffoldBackgroundColor: bg,
       appBarTheme: const AppBarTheme(
+        // Without this, a page with a top bar would bring back the default navigation bar.
+        systemOverlayStyle: systemBars,
         backgroundColor: bg,
         foregroundColor: ink,
         elevation: 0,
