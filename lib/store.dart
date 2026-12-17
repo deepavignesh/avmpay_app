@@ -120,6 +120,24 @@ bool soldOut(Json product) {
   return listed.isNotEmpty && listed.every(empty.contains);
 }
 
+/// Codes left to buy for each listed value of a product sold from own stock.
+/// Empty for supplier products, whose quantity is not known.
+Map<int, int> stockLeft(Json product) {
+  final stock = product['stock'];
+  if (stock is! Map) return const {};
+  return {
+    for (final entry in stock.entries)
+      if (int.tryParse('${entry.key}') != null && entry.value is int)
+        int.parse('${entry.key}'): entry.value as int,
+  };
+}
+
+/// Codes left across all of a product's listed values, or null when unknown.
+int? stockTotal(Json product) {
+  final left = stockLeft(product);
+  return left.isEmpty ? null : left.values.fold<int>(0, (sum, n) => sum + n);
+}
+
 class Store {
   bool connected = false, more = false, walletUnavailable = false;
   int balance = 0, rate = 2500, feeBps = 100;
@@ -127,6 +145,9 @@ class Store {
 
   /// Listed values with no voucher codes left in the admin portal's stock.
   List<int> outOfStock = [];
+
+  /// Codes left to buy for each value of the chosen product; empty when unknown.
+  Map<int, int> left = {};
   DemoGiftCard demoCard = amazonDemo;
   String address = '', walletMode = '', unavailable = '', terms = '';
   String voucherValidity = '', redemptionInstructions = '';
@@ -416,6 +437,7 @@ class Store {
       available = [];
       listed = [];
       outOfStock = [];
+      left = {};
       unavailable = 'Voucher sales are currently unavailable.';
       terms = '';
       voucherValidity = '';
@@ -476,6 +498,7 @@ class Store {
   void chooseDemoCard(DemoGiftCard card) {
     demoCard = card;
     available = listed = card.amounts;
+    left = {};
   }
 
   void chooseProduct(String id) {
@@ -484,6 +507,7 @@ class Store {
     available = List<int>.from(selected['values']);
     listed = List<int>.from(selected['listedValues']);
     outOfStock = List<int>.from(selected['outOfStock'] ?? const []);
+    left = stockLeft(selected);
     region = selected['region'];
     country = selected['country'];
     terms = selected['terms'];
