@@ -1560,7 +1560,6 @@ class _Market extends State<Market> with WidgetsBindingObserver {
       IconData icon,
       String image,
       bool soldOut,
-      int? left,
       bool selected,
       VoidCallback choose,
     })
@@ -1573,7 +1572,6 @@ class _Market extends State<Market> with WidgetsBindingObserver {
               icon: Icons.card_giftcard_outlined,
               image: productImage(product),
               soldOut: soldOut(product),
-              left: stockTotal(product),
               selected: product['id'] == store.product,
               choose: () => store.chooseProduct(product['id']),
             ),
@@ -1585,7 +1583,6 @@ class _Market extends State<Market> with WidgetsBindingObserver {
               icon: card.icon,
               image: '',
               soldOut: false,
-              left: null,
               selected: store.demoCard == card,
               choose: () => store.chooseDemoCard(card),
             ),
@@ -1664,7 +1661,6 @@ class _Market extends State<Market> with WidgetsBindingObserver {
       IconData icon,
       String image,
       bool soldOut,
-      int? left,
       bool selected,
       VoidCallback choose,
     })
@@ -1725,14 +1721,7 @@ class _Market extends State<Market> with WidgetsBindingObserver {
                         ),
                       ),
                     ),
-                    if (card.soldOut)
-                      t('Out of stock', size: 10, color: muted)
-                    else if (card.left != null)
-                      t(
-                        '${number(card.left!)} available',
-                        size: 10,
-                        color: muted,
-                      ),
+                    if (card.soldOut) t('Out of stock', size: 10, color: muted),
                   ],
                 ),
               ),
@@ -2119,13 +2108,7 @@ class _Market extends State<Market> with WidgetsBindingObserver {
                                       weight: FontWeight.w700,
                                     ),
                                     if (store.outOfStock.contains(v))
-                                      t('Out of stock', size: 10, color: muted)
-                                    else if (live && store.left[v] != null)
-                                      t(
-                                        '${number(store.left[v]!)} left',
-                                        size: 10,
-                                        color: muted,
-                                      ),
+                                      t('Out of stock', size: 10, color: muted),
                                   ],
                                 ),
                               ),
