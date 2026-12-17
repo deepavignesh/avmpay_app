@@ -73,6 +73,10 @@ String dateTime(Object? value) {
   return '${date.day} $month ${date.year}, $hour:$minute ${date.hour < 12 ? 'AM' : 'PM'} IST';
 }
 
+/// A time the backend sends as UTC text, such as 2026-12-15T14:25:00.000Z, in IST, or '—'.
+String textDateTime(Object? text) =>
+    dateTime(DateTime.tryParse('${text ?? ''}')?.millisecondsSinceEpoch);
+
 /// 15 Dec 2026
 String dateOnly(Object? value) => dateTime(value).split(',').first;
 
